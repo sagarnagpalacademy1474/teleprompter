@@ -322,7 +322,7 @@
     });
   }
 
-  var VERSION = '2026-11-28.1';
+  var VERSION = '2026-11-30.1';
   var api = {
     VERSION: VERSION,
     tokenizeScript: tokenizeScript, tokenizeSpeech: tokenizeSpeech, locate: locate,

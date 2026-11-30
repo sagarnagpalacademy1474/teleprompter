@@ -466,6 +466,14 @@
   $('navHome').onclick = function () { go('#/'); };
   $('navBack').onclick = function () { go(upHash(location.hash || '#/')); };
   $('gear').onclick = function () { go('#/settings'); };
+  // phrases for the screen you are on: a folder or script uses its own settings, other screens the global ones
+  $('cmdBtn').onclick = function () {
+    var h = location.hash || '#/', m, vals, note = '';
+    if ((m = h.match(/^#\/f\/(\w+)/)) && Store.folder(m[1])) { vals = Settings.resolve(m[1], null).values; note = 'Neeche ke phrases is folder ki settings se hain.'; }
+    else if ((m = h.match(/^#\/s\/(\w+)/)) && Store.script(m[1])) { var sc = Store.script(m[1]); vals = Settings.resolve(sc.folderId, sc).values; note = 'Neeche ke phrases is script ki settings se hain.'; }
+    else { vals = Settings.defaultsMerged(); note = 'Neeche ke phrases global settings se hain; kisi folder ya script mein alag ho sakte hain.'; }
+    root.Commands.show(vals, note);
+  };
   $('syncBtn').onclick = function () {
     var st = root.Sync.status();
     if (st.connected && st.state === 'needs-tap') connectDrive(); else if (st.connected && st.state !== 'error') root.Sync.syncNow(); else go('#/settings');
