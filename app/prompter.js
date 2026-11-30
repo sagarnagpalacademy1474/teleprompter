@@ -71,6 +71,7 @@
     $('pMode').className = 'pill ' + (m === 'countdown' ? 'count' : m);
     $('pPlay').textContent = m === 'running' ? 'Pause' : 'Start';
     $('pControls').classList.toggle('dim', m === 'running' || m === 'countdown');
+    $('pCmd').classList.toggle('hidden', m === 'running' || m === 'countdown');
     resetHeard();
   }
   function setTake(n) { take = n; $('pTake').textContent = 'Take ' + take; }
@@ -198,6 +199,7 @@
     if (S.scrollMode !== 'voice' || !isOpen) return;
 
     if (mode === 'countdown') return;
+    if (root.Commands && root.Commands.isOpen()) return;   // reading the help panel aloud must not trigger anything
     // "prompter ..." commands work at any time, even in the middle of a script;
     // the other phrases ("phir se shuru") only when said on their own after a pause.
     if (S.restartPhrase && (Core.endsWithStrong(tail, S.restartPhrase) || Core.isPhrase(utter, S.restartPhrase))) { Log.line('cmd', 'restart'); restartTake(); return; }
@@ -336,6 +338,10 @@
     $('pMicBtn').onclick = function () { if (listening) micOff(); else { hideOverlay(); ovMic = false; micOn(); } };
     $('pPlay').onclick = togglePlay;
     $('pRestart').onclick = restartTake;
+    $('pCmd').onclick = function () {
+      if (mode === 'running' || mode === 'countdown') return;
+      root.Commands.show(S, 'Neeche ke phrases is script ki settings se hain.');
+    };
     $('pFontDown').onclick = function () { bumpFont(-4); };
     $('pFontUp').onclick = function () { bumpFont(4); };
     $('pPrev').onclick = function () { switchScript(-1); };
@@ -354,7 +360,7 @@
       endPending = false; resetHeard(); paint();
     });
     document.addEventListener('keydown', function (e) {
-      if (!isOpen) return;
+      if (!isOpen || (root.Commands && root.Commands.isOpen())) return;
       if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
       else if (e.key === 'r' || e.key === 'R') restartTake();
       else if (e.key === 'Escape') { if (!$('pList').classList.contains('hidden')) closeList(); else close(); }
